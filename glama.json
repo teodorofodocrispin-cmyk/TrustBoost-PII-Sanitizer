@@ -1,6 +1,6 @@
 {
   "name": "TrustBoost PII Sanitizer",
-  "description": "Context-aware PII sanitization for autonomous AI agent pipelines. Redacts emails, national IDs, API keys, and financial data before text reaches LLMs. Proof of Sanitization anchored on Solana. x402 compatible. EU AI Act compliant.",
+  "description": "Context-aware PII sanitization for autonomous AI agent pipelines. Redacts emails, national IDs, API keys, and financial data before text reaches LLMs. Optional best-effort Solana receipt for paid calls. x402 compatible. Not a compliance certification.",
   "version": "2.6.0",
   "license": "MIT",
   "homepage": "https://github.com/teodorofodocrispin-cmyk/TrustBoost-PII-Sanitizer",

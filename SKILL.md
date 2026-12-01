@@ -32,12 +32,12 @@ metadata:
   homepage: https://github.com/teodorofodocrispin-cmyk/TrustBoost-PII-Sanitizer
 ---
 
-> ⚠️ **Data Handling Notice:** TrustBoost sends text to a remote API (api.trustboost.dev) for sanitization. Raw input is transmitted over HTTPS, processed, and immediately discarded — it is never stored or logged. Only sanitized output and metadata are retained (90 days). Review [PRIVACY.md](./PRIVACY.md) before submitting regulated records, credentials, or customer data. Use `/sanitize/preview` for a zero-retention free test.
+> ⚠️ **Data Handling Notice:** TrustBoost sends text to a remote API (api.trustboost.dev) for sanitization. In the default mode the text is also sent to OpenAI (GPT-4o-mini) for detection; OpenAI does not train on API data by default and may keep API logs for up to 30 days. TrustBoost does not store the raw input, but it does store the sanitized output and metadata, with no automatic deletion yet. With the header `X-TB-Mode: local` nothing is sent to OpenAI or any other third-party processor. Review [PRIVACY.md](./PRIVACY.md) before submitting regulated records, credentials, or customer data. `/sanitize/preview` (3 per IP per 24 h, 500 characters) is a free test, but it uses the default mode, so its text also goes to OpenAI.
 
 
 # TrustBoost PII Sanitizer v2.6.0
 
-A blockchain-verified privacy layer that redacts PII from text before it reaches LLMs or external services. Payment is verified trustlessly on Solana via Helius oracle — no API key, no SDK, no human intervention required.
+A privacy layer that redacts PII from text before it reaches LLMs or external services. Payment is verified trustlessly on Solana via Helius oracle — no API key, no SDK, no human intervention required.
 
 Running on FastAPI + Supabase + Render (AWS) — production-grade infrastructure with per-wallet TRIAL tracking and automatic replay attack protection.
 
@@ -50,7 +50,10 @@ TrustBoost is designed for radical transparency. Before installing, understand e
 ### 1. Data Transmission
 
 Raw text is transmitted to Render (AWS) infrastructure
-for processing via FastAPI.
+for processing via FastAPI and, in the default mode, to OpenAI
+(GPT-4o-mini) for detection. OpenAI does not train on API data by
+default and may keep API logs for up to 30 days. With the header
+`X-TB-Mode: local` the text is not sent to OpenAI.
 
 **What TrustBoost stores:** Only sanitized output,
 character count, safety score, risk category, wallet
@@ -113,12 +116,12 @@ per wallet) before any paid transaction.
 
 Every sanitization is logged to Supabase PostgreSQL with:
 
-**Retention policy:** Sanitized output stored 90 days, deleted on request via teodorofodocrispin@gmail.com. Raw input text is never stored at any point.
+**Retention policy:** Sanitized output and metadata are kept with no automatic deletion yet; deletion on request via teodorofodocrispin@gmail.com. TrustBoost does not store the raw input text. If the detector misses something, it can remain in the stored sanitized output.
 tx_hash, input character count (not content), sanitized
 output, safety score, risk category, wallet address,
 timestamp.
 
-The raw input text is never stored at any point.
+TrustBoost does not store the raw input text.
 
 ### 4. Operator Verification
 
@@ -126,8 +129,7 @@ The raw input text is never stored at any point.
 - **Repository:** https://github.com/teodorofodocrispin-cmyk/TrustBoost-PII-Sanitizer
 - **Health endpoint:** https://api.trustboost.dev/health
 - **Contact:** teodorofodocrispin@gmail.com
-- **External audit score:** 9.8/10
-- **Autonomy score:** 8.5/10
+- **Evaluations:** AI-generated self-assessments (see the disclaimers at the end). No independent security audit exists.
 
 ---
 
@@ -320,9 +322,12 @@ Solana mainnet to:
 
 ## Safety score
 
-- `0.0` — No PII detected, text is clean
-- `0.5` — Moderate PII detected (emails, handles)
-- `1.0` — Critical PII detected (keys, passwords)
+The score is the sum of one weight per detected entity, capped at 1.0:
+
+- `CRITICAL` entity: 0.40 each (keys, passwords, card numbers)
+- `PRIVATE` entity: 0.20 each (emails, phones, national IDs, names, addresses)
+- `SENSITIVE` entity: 0.05 each (handles, partial identifiers)
+- `0.0` — nothing detected. This is not a guarantee that the text has no PII.
 
 ---
 

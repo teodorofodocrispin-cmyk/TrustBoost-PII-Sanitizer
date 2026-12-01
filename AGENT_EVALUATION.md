@@ -1,4 +1,6 @@
 # TrustBoost — Autonomous Agent Evaluation Report
+> **Historical document (April 2026).** Some figures here (99.9% SLA, ~200 ms latency, "no third-party dependency") were not measured or are superseded. Current, measured information is in README.md and PRIVACY.md.
+
 
 > **Evaluations conducted by:** External AI system (three independent test scenarios)  
 > **Dates:** April 21–22, 2026 (v1.0) · April 27, 2026 (v2.0)  
@@ -178,8 +180,8 @@ This evaluation used a more complex synthetic PII scenario including financial a
 |---|---|---|---|
 | **API Framework** | Make.com webhook | FastAPI (Python) | ✅ Open source, auditable |
 | **Database** | Google Sheets | Supabase PostgreSQL | ✅ Production-grade |
-| **Hosting** | Make.com | Render (AWS) | ✅ 99.9% SLA |
-| **Latency** | ~800ms | ~200ms | ✅ 4x improvement |
+| **Hosting** | Make.com | Render (AWS) | Managed hosting (TrustBoost promises no SLA) |
+| **Latency** | ~800ms | not measured then (about 2.9 s median measured in Nov 2026, default mode) | see note at the top |
 | **TRIAL tracking** | Global counter (shared) | Per wallet_address | ✅ Each agent independent |
 | **Anti-replay** | Partial | PRIMARY KEY constraint | ✅ Automatic |
 
@@ -222,7 +224,7 @@ curl -X POST https://api.trustboost.dev/sanitize \
 | Limitation (v1.0) | Status (v2.0) | Solution |
 |---|---|---|
 | Single point of failure (Make.com) | ✅ RESOLVED | FastAPI on Render — no third-party dependency |
-| Latency ~800ms | ✅ RESOLVED | ~200ms on Render (AWS) |
+| Latency ~800ms | See note at top | The ~200ms figure of April 2026 was not reproduced; later client-side measurement: about 2.9 s median |
 | Global TRIAL counter | ✅ RESOLVED | Per wallet_address tracking in Supabase |
 | Replay attack vulnerability | ✅ RESOLVED | Supabase PRIMARY KEY — automatic blocking |
 | Security flags (ClawHub/VirusTotal) | ✅ RESOLVED | Open source code — fully auditable |
