@@ -9,7 +9,7 @@
   "skills": [
     {
       "name": "trustboost-pii-sanitizer",
-      "description": "Sanitize PII from text before it reaches any LLM. Supports 8 languages including LATAM (RFC/CUIT/CPF). x402 native, Proof of Sanitization on Solana.",
+      "description": "Sanitize PII from text before it reaches any LLM. Supports 8 languages including LATAM (RFC/CUIT/CPF). x402 native, optional best-effort Solana receipt.",
       "path": "SKILL.md",
       "version": "2.6.0",
       "tags": [

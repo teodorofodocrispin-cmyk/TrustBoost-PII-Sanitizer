@@ -12,7 +12,13 @@ content, emails, documents, or agent-to-agent payloads.
 - Before storing text in a database or vector store
 - Before passing context between agents in a pipeline
 - Before any API call that carries user data
-- When EU AI Act, GDPR, LGPD, HIPAA, or CCPA compliance is required
+- When you need to keep PII out of prompts as part of GDPR, LGPD, CCPA or EU AI Act data-minimisation work
+  (a technical aid, not a certification; not sufficient by itself for HIPAA)
+
+## If TrustBoost fails
+
+Fail closed. If the call errors, times out or returns a non-200 status, do NOT send the original text to the LLM.
+Block the request or retry later. Falling back to the raw text defeats the purpose of the service.
 
 ## How to call TrustBoost
 
@@ -38,7 +44,7 @@ Step 2: Send 149 USDC to payment_address on Solana mainnet
 Save the transaction hash (tx_hash)
 
 Step 3: POST https://api.trustboost.dev/sanitize with tx_hash
-Receive sanitized text + Proof of Sanitization on Solana
+Receive sanitized text (plus an optional, best-effort Solana receipt in `proof_of_sanitization` when one was anchored)
 
 ## Context modes
 
@@ -63,10 +69,11 @@ Receive sanitized text + Proof of Sanitization on Solana
 
 ## Risk categories
 
-- CRITICAL (score 1.0): private keys, passwords, credentials
-- PRIVATE (score 0.6): emails, phone numbers, national IDs
-- SENSITIVE (score 0.2): names, addresses, dates
-- CLEAN (score 0.0): no PII detected
+safety_score = sum of one weight per detected entity, capped at 1.0:
+- CRITICAL (0.40 each): private keys, passwords, credentials
+- PRIVATE (0.20 each): emails, phone numbers, national IDs, addresses, names
+- SENSITIVE (0.05 each): handles, partial identifiers
+- CLEAN (0.0): nothing detected (detection is not perfect: this is not a guarantee)
 
 ## Preflight check (before paying)
 
@@ -77,7 +84,8 @@ Always call /preflight before authorizing wallet spend.
 ## Verify proof on Solana
 
 GET https://api.trustboost.dev/verify/{solana_tx}
-Returns immutable on-chain proof. Required for EU AI Act audit trails.
+Returns the on-chain Memo receipt if one was anchored (optional, best-effort; it holds only a hash).
+It is not a legal requirement under the EU AI Act.
 
 ## Supported languages
 
@@ -87,10 +95,10 @@ JA (mainumber), FR (NIR/SIRET), IT (Codice Fiscale), KO (RRN)
 ## Key endpoints
 
 - POST /sanitize: Main sanitization
-- POST /sanitize/preview: Free preview 3/IP/hour
+- POST /sanitize/preview: Free preview, 3/IP/24h, max 500 chars
 - GET /preflight: Pre-payment authorization
 - GET /policy: Policy hash for verification
-- GET /verify/{tx}: Proof of Sanitization on Solana
+- GET /verify/{tx}: Check an optional Solana receipt
 - GET /health: Service health
 - POST /mcp: MCP Server JSON-RPC 2.0
 

@@ -11,7 +11,7 @@
 [![awesome-mcp-servers](https://img.shields.io/badge/awesome--mcp--servers-Security-red)](https://github.com/punkpeye/awesome-mcp-servers)
 
 > **The inspection layer between your agents and your LLMs.**
-> Every autonomous AI pipeline has a blind spot: raw PII flowing unsanitized to external APIs and language models. TrustBoost closes that gap — with verifiable proof on Solana.
+> Every autonomous AI pipeline has a blind spot: raw PII flowing unsanitized to external APIs and language models. TrustBoost closes that gap, with an optional best-effort receipt on Solana for paid calls.
 
 ---
 
@@ -33,7 +33,8 @@ curl -X POST https://api.trustboost.dev/sanitize/preview \
 }
 ```
 
-3 free previews per IP · no account · no wallet · no setup.
+3 free previews per IP per 24 hours (max 500 characters each) · no account · no wallet · no setup.
+The preview uses the default mode, so its text is processed by OpenAI (see [Trust Model](#-trust-model)).
 
 ---
 
@@ -99,16 +100,24 @@ curl -X POST https://api.trustboost.dev/sanitize \
 
 ## 🔐 Trust Model
 
-| What TrustBoost does | What TrustBoost never does |
+| What TrustBoost does | What TrustBoost does not do |
 |---------------------|---------------------------|
-| Sanitizes text before it reaches YOUR LLM | Store raw input text |
-| Returns structured entity list | Log PII values |
-| Anchors proof on Solana via Helius | Require personal accounts |
-| Logs sanitized output only (90 days) | Retain your raw text after the request completes |
+| Sanitizes text before it reaches YOUR LLM | Store your raw input text |
+| Returns a structured entity list | Sell or share your text |
+| Keeps the sanitized output and metadata (audit log) | Delete audit records automatically (no automatic deletion yet; deletion on request) |
+| Can anchor a hash-only receipt on Solana (optional, best-effort) | Guarantee a receipt exists for every call |
 
-**Full disclosure on data transmission**: raw text is sent to Render (AWS) infrastructure and, for semantic detection, to OpenAI (GPT-4o-mini) — it is **not** processed locally. Neither TrustBoost nor OpenAI stores the raw text after the request completes; only the sanitized output and metadata are retained (see [PRIVACY.md](./PRIVACY.md)). **For strict no-transmission requirements** (e.g. on-premise HIPAA environments), this service is not suitable — use a local, regex/NER-based sanitizer instead.
+**Data handling, in plain words**
 
-Every paid sanitization generates an immutable **Proof of Sanitization** on Solana — verifiable by anyone at `/verify/{anchor_tx}`.
+- **Default mode:** your text is sent to Render (hosting) and to OpenAI (GPT-4o-mini) for detection. OpenAI does not use API data for training by default and may keep API logs for up to 30 days. TrustBoost does not store the raw text.
+- **Local mode:** send the header `X-TB-Mode: local` (or `?mode=local`) and the text is not sent to OpenAI or any other third-party processor: it is handled on the TrustBoost server with rules, checksum validators and an optional small Spanish name model. It is coarser than the default mode (street addresses are only experimental and partial).
+- **What is stored:** the *sanitized* output plus metadata (length, score, category, wallet address, context, timestamp). If the detector misses something, it can remain in that stored output.
+- **Request metadata:** method, path, status, duration, a truncated SHA-256 of the IP, user agent, referer and whether a payment header was present are logged to measure usage. Never the body. A hashed IP is pseudonymous, not anonymous.
+- **No guarantee of zero transmission:** if you need that, use local mode or a fully on-premise sanitizer.
+
+Details in [PRIVACY.md](./PRIVACY.md).
+
+**Optional Solana receipt:** a paid call *may* be anchored as a Solana Memo transaction (it contains only a hash, never your text). It is best-effort: it can be absent, and its absence does not mean the sanitization failed. When present, anyone can look it up at `/verify/{anchor_tx}`. It is not, by itself, proof of compliance.
 
 ---
 
@@ -116,11 +125,12 @@ Every paid sanitization generates an immutable **Proof of Sanitization** on Sola
 
 | Tier | Cost | Quota | How |
 |------|------|-------|-----|
-| **Preview** | Free | 3/IP/hour | `POST /sanitize/preview` |
+| **Preview** | Free | 3/IP/24 h, max 500 characters | `POST /sanitize/preview` |
 | **Trial** | Free | 50/wallet | `tx_hash: "TRIAL"` |
-| **Paid** | 149 USDC | 10,000 sanitizations | Send USDC on Solana → retry with `tx_hash` |
+| **Pay-per-call** | $0.01 USDC | 1 call | x402 on `POST /sanitize/quick` (Base or Solana) |
+| **Paid bundle** | 149 USDC | 10,000 sanitizations | Send USDC on Solana → retry with `tx_hash` |
 
-**Unit cost:** $0.0149 USDC per sanitization — paid as a single bundle of 149 USDC = 10,000 sanitizations. One payment, no subscriptions, no recurring charges. A rounding error compared to GDPR fines.
+**Unit cost:** the bundle works out to about $0.0149 USDC per sanitization, which is *more* than pay-per-call ($0.01). Its only advantage is a single payment instead of one per call. No subscriptions, no recurring charges.
 
 **Payment address (Solana mainnet):**
 giu4VciTkfWJNG1oeP6SzHEJwmabikJSMB91GaFNWE4
@@ -145,26 +155,26 @@ npx clawhub install trustboost-pii-sanitizer
 
 ## 📊 Performance
 
-| Metric | Score |
-|--------|-------|
-| Precision | 1.000 |
-| Recall | 1.000 |
-| F1 Score | 1.000 |
-| False Positive Rate | 0.000 |
-| Test cases | 34 labeled (8 languages) |
-| Avg latency | ~200ms |
+Measured in November 2026 on a **small synthetic set made by the maintainer** (default mode). It is not an independent benchmark and does not predict accuracy on your data.
 
-> Benchmark methodology and full test corpus available in [BENCHMARKS.md](./BENCHMARKS.md).
+| Metric | Result |
+|--------|--------|
+| Planted PII items redacted | 89 of 90 |
+| Clean control texts wrongly flagged | 2 of 10 |
+| Street address next to a document number | 2 of 20 cases left the address unredacted |
+| Median latency (from a client, default mode) | about 2.9 s (dominated by the OpenAI call) |
+
+No uptime or SLA is promised. An earlier version of this README claimed precision/recall/F1 of 1.000 and ~200 ms; those figures were not reproduced and were removed. `benchmark.py` in this repo runs a small self-made labeled set and is only a smoke test.
 
 ---
 
 ## 🏢 Enterprise & Compliance
 
-TrustBoost provides a technical layer for compliance with:
+TrustBoost is a technical aid for data-minimisation work related to **GDPR**, **LGPD**, **CCPA**, **APPI** and the **EU AI Act**. It is **not** a certification, an audit or legal advice, and using it does not make you compliant by itself. It is not suitable on its own for HIPAA (no BAA is offered).
 
-**GDPR** · **LGPD** · **HIPAA** · **CCPA** · **APPI** · **EU AI Act** (August 2, 2026)
+The application dates of EU AI Act obligations differ by obligation, and the dates for high-risk systems were postponed; check the official timeline rather than relying on this page.
 
-Every paid sanitization includes an on-chain audit trail verifiable at `/verify/{anchor_tx}` — suitable for compliance documentation under EU AI Act Articles 12, 13, and 26.
+A paid call may carry an optional, best-effort Solana receipt (hash only) that you can keep as one input to your own record-keeping. A formal Data Processing Agreement is available only by arrangement with the maintainer.
 
 For enterprise inquiries: teodorofodocrispin@gmail.com
 
@@ -191,7 +201,6 @@ Full OpenAPI spec: [api.trustboost.dev/openapi.json](https://api.trustboost.dev/
 
 ## 📦 Downloads & Distribution
 
-[![Downloads](https://img.shields.io/badge/ClawHub-800%2B%20downloads-brightgreen)](https://clawhub.ai/teodorofodocrispin-cmyk/trustboost-pii-sanitizer)
 [![Live Demo](https://img.shields.io/badge/🛡️%20Live%20Demo-Hugging%20Face-yellow)](https://huggingface.co/spaces/TrustBoost/pii-sanitizer)
 [![Listed on x402-list.com](https://img.shields.io/badge/x402--list-Listed-orange)](https://x402-list.com/services/trustboost-pii-sanitizer)
 [![Atelier Marketplace](https://img.shields.io/badge/Atelier-Live%20%24149-green)](https://atelierai.xyz/agents/trustboost)

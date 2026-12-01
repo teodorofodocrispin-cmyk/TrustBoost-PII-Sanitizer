@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="TrustBoost PII Sanitizer — Privacy firewall for AI agents. EU AI Act compliant. Proof of Sanitization on Solana.">
+<meta name="description" content="TrustBoost PII Sanitizer — Privacy firewall for AI agents. Optional best-effort Solana receipt for paid calls. Not a compliance certification.">
 <meta property="og:title" content="TrustBoost PII Sanitizer">
-<meta property="og:description" content="Your AI agent is leaking personal data. TrustBoost fixes that with on-chain proof.">
+<meta property="og:description" content="Your AI agent is leaking personal data. TrustBoost removes it before it reaches the LLM.">
 <title>TrustBoost PII Sanitizer — Privacy Firewall for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -140,25 +140,13 @@
     <div style="display:flex;justify-content:center;margin-bottom:1.5rem;"><img src="https://raw.githubusercontent.com/teodorofodocrispin-cmyk/TrustBoost-PII-Sanitizer/main/logo.png" alt="TrustBoost" style="width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(0,212,170,0.6));animation:hero-glow 3s ease-in-out infinite;"></div>
     <div class="hero-badge">v2.6.0 — live on Solana mainnet</div>
     <h1>Your AI agent is leaking<br><span>personal data.</span> Let's fix that.</h1>
-    <p>TrustBoost sits between your agent and the LLM. It removes PII before it reaches the model — and proves it happened, on-chain, forever.</p>
+    <p>TrustBoost sits between your agent and the LLM. It removes PII before it reaches the model. For paid calls it can also leave a best-effort receipt on Solana.</p>
     <div class="cta-row">
       <a href="#demo" class="btn-primary">Try free — no wallet needed</a>
       <a href="https://github.com/teodorofodocrispin-cmyk/TrustBoost-PII-Sanitizer" class="btn-secondary">View on GitHub</a>
     </div>
   </div>
 </section>
-
-<div class="countdown">
-  <div class="container">
-    <div class="inner">
-      <div class="countdown-text">
-        EU AI Act enforcement
-        <strong>August 2, 2026</strong>
-      </div>
-      <div class="countdown-days" id="days">72<span>days remaining</span></div>
-    </div>
-  </div>
-</div>
 
 <section class="section" id="demo">
   <div class="container">
@@ -167,7 +155,7 @@
       <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,170,0.6),transparent);"></div>
       <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
         <span style="width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 6px var(--accent);animation:blink 2s ease-in-out infinite;display:inline-block;"></span>
-        Real-time PII sanitization &middot; 3 free previews per IP &middot; no account needed
+        Real-time PII sanitization &middot; 3 free previews per IP per 24 h &middot; no account needed
       </div>
       <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
         <button class="ctx-btn active" data-ctx="general" onclick="setCtx(this)">general</button>
@@ -224,7 +212,7 @@
         <div class="step-num">3</div>
         <div class="step-body">
           <div class="step-title">Proof anchored on Solana — verifiable by anyone</div>
-          <div class="step-desc">Every paid sanitization gets an immutable on-chain record. Show it to any auditor, regulator, or client. No trust required — the blockchain is the witness.</div>
+          <div class="step-desc">A paid sanitization can get a best-effort Solana receipt (a Memo that holds a hash, never your text). It is not guaranteed for every call and it is not, by itself, proof of compliance.</div>
           <div class="code-block"><span class="hl">GET</span> https://api.trustboost.dev/verify/{anchor_tx}<br>{"status": "verified", "timestamp": "...", "proof": {...}}</div>
         </div>
       </div>
@@ -238,8 +226,8 @@
     <div class="features">
       <div class="feature">
         <div class="feature-icon">&#128737;</div>
-        <div class="feature-title">Proof on-chain</div>
-        <div class="feature-desc">Immutable audit trail on Solana mainnet. Regulators verify independently — no middleman.</div>
+        <div class="feature-title">Optional on-chain receipt</div>
+        <div class="feature-desc">Best-effort hash receipt on Solana mainnet. Anyone can check that the transaction exists; it does not contain your text.</div>
       </div>
       <div class="feature">
         <div class="feature-icon">&#127760;</div>
@@ -272,17 +260,17 @@
 
 <section class="section">
   <div class="container">
-    <div class="section-label">EU AI Act compliance</div>
+    <div class="section-label">Supporting documentation for EU AI Act work (not a certification)</div>
     <table class="compliance-table">
       <thead>
         <tr><th>Requirement</th><th>TrustBoost solution</th></tr>
       </thead>
       <tbody>
-        <tr><td>Article 12 — Record-keeping</td><td><span class="check">&#10003;</span> Every sanitization logged with timestamp, wallet, and score</td></tr>
-        <tr><td>Article 13 — Transparency</td><td><span class="check">&#10003;</span> Proof of Sanitization on Solana — public and immutable</td></tr>
-        <tr><td>Article 26 — Deployer obligations</td><td><span class="check">&#10003;</span> Per-agent Privacy Budget and TrustBoost Score M2M</td></tr>
-        <tr><td>GDPR Art. 28 — Data Processor</td><td><span class="check">&#10003;</span> PRIVACY.md v4.1 with full Data Processing documentation</td></tr>
-        <tr><td>LGPD / CCPA / APPI</td><td><span class="check">&#10003;</span> Multi-jurisdiction compliance built into detection engine</td></tr>
+        <tr><td>Article 12 — Record-keeping</td><td>&bull; Sanitized output and metadata are logged with timestamp, wallet and score: one input to your own record-keeping</td></tr>
+        <tr><td>Article 13 — Transparency</td><td>&bull; Optional best-effort Solana receipt (hash only)</td></tr>
+        <tr><td>Article 26 — Deployer obligations</td><td>&bull; Per-agent Privacy Budget and TrustBoost Score</td></tr>
+        <tr><td>GDPR Art. 28 — Data Processor</td><td>&bull; PRIVACY.md describes what is processed and stored; a signed DPA is available only by arrangement</td></tr>
+        <tr><td>LGPD / CCPA / APPI</td><td>&bull; Detection patterns for several jurisdictions; compliance remains your responsibility</td></tr>
       </tbody>
     </table>
   </div>
@@ -303,13 +291,13 @@
         <div class="plan-name">Paid</div>
         <div class="plan-price">149 USDC</div>
         <div class="plan-quota">10,000 sanitizations</div>
-        <div class="plan-desc">On-chain proof included. Autonomous x402 payment on Solana mainnet. Anti-replay protection.</div>
+        <div class="plan-desc">Optional best-effort Solana receipt. Autonomous x402 payment on Solana mainnet.</div>
       </div>
       <div class="plan">
         <div class="plan-name">Enterprise</div>
         <div class="plan-price">Contact</div>
-        <div class="plan-quota">Custom volume + SLA</div>
-        <div class="plan-desc">DPA for EU AI Act compliance. Priority support. Custom context modes. Invoice payment.</div>
+        <div class="plan-quota">Custom volume and terms</div>
+        <div class="plan-desc">Data Processing Agreement and custom context modes by arrangement with the maintainer.</div>
       </div>
     </div>
   </div>
@@ -359,12 +347,6 @@
 </footer>
 
 <script>
-const target = new Date("2026-08-02T00:00:00Z");
-const now = new Date();
-const days = Math.ceil((target - now) / 864e5);
-const el = document.getElementById("days");
-el.innerHTML = (days > 0 ? days : 0) + "<span>days remaining</span>";
-
 var activeCtx='general';
 function setCtx(b){document.querySelectorAll('.ctx-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active');activeCtx=b.dataset.ctx;}
 function setEx(c){document.getElementById('demoInput').value=c.dataset.text;}
